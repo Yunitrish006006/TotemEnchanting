@@ -9,14 +9,14 @@ TotemEnchanting 讓雕紋書櫃依內部實際書本提供附魔力，並把附�
 
 建議 Client 與 Server 都放入：
 
-1. Fabric API `0.160.5+26.3`
+1. Fabric API `0.169.4+26.4`
 2. TotemCore `0.7.18`
 3. TotemEnchanting `0.1.12`
 
 | 項目 | 需求 |
 | --- | --- |
-| Minecraft | 26.3 |
-| Fabric Loader | 0.19.5+ |
+| Minecraft | 26.4 |
+| Fabric Loader | 0.20.1+ |
 | Java | 25+ |
 | 必要 Totem 模組 | `totem-core >=0.7.22 <0.8.0` |
 

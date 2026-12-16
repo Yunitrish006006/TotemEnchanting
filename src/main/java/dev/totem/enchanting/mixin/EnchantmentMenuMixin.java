@@ -2,10 +2,9 @@ package dev.totem.enchanting.mixin;
 
 import dev.totem.enchanting.power.EnchantingPowerHelper;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -56,7 +55,7 @@ public abstract class EnchantmentMenuMixin {
     public int[] levelClue;
 
     @Shadow
-    private List<EnchantmentInstance> getEnchantmentList(RegistryAccess access, ItemStack itemStack, int slot, int enchantmentCost) {
+    private List<EnchantmentInstance> getEnchantmentList(HolderGetter.Provider access, ItemStack itemStack, int slot, int enchantmentCost) {
         return null;
     }
 
@@ -184,7 +183,7 @@ public abstract class EnchantmentMenuMixin {
      */
     @Inject(method = "getEnchantmentList", at = @At("HEAD"), cancellable = true)
     private void totem$improveHighPowerEnchantments(
-            RegistryAccess registryAccess,
+            HolderGetter.Provider registryAccess,
             ItemStack itemStack,
             int slot,
             int enchantmentCost,
@@ -199,7 +198,7 @@ public abstract class EnchantmentMenuMixin {
         }
 
         HolderSet.Named<Enchantment> availableEnchantments = enchantmentTag.get();
-        int clampedCost = Mth.clamp(enchantmentCost, 1, MAX_DISPLAYED_POWER);
+        int clampedCost = Math.clamp(enchantmentCost, 1, MAX_DISPLAYED_POWER);
         long baseSeed = (long) this.enchantmentSeed.get() + slot;
 
         List<EnchantmentInstance> best = totem$selectCandidate(

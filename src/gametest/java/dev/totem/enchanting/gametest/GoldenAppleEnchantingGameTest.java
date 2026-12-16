@@ -16,6 +16,40 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 
 public final class GoldenAppleEnchantingGameTest {
     @GameTest(maxTicks = 40)
+    public void highPowerSwordOffersAndAppliesEnchantment(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos table = h.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        BlockPos shelfPos = table.offset(2, 0, 0);
+        level.setBlockAndUpdate(shelfPos, Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+        var shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(shelfPos);
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.SHARPNESS), 64);
+        shelf.setItem(0, book);
+        require(h, EnchantingPowerHelper.calculateBookPower(level, table) == 64, "Invalid power fixture");
+        var player = h.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(table.getX() + .5, table.getY() + 1, table.getZ() + .5);
+        player.experienceLevel = 64;
+        var menu = new EnchantmentMenu(1, player.getInventory(), ContainerLevelAccess.create(level, table));
+        player.containerMenu = menu;
+        try {
+            menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
+            menu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 6));
+            require(h, menu.costs[2] == 64, "High-power sword did not offer the expected cost");
+            require(h, menu.enchantClue[2] >= 0 && menu.levelClue[2] > 0,
+                    "High-power sword did not offer an enchantment clue");
+            require(h, menu.clickMenuButton(player, 2), "High-power sword enchantment failed");
+            require(h, menu.getSlot(0).getItem().isEnchanted(), "Sword did not receive an enchantment");
+        } finally {
+            player.containerMenu = player.inventoryMenu;
+            player.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void conversionBoundariesCostsAndReplay(GameTestHelper h) {
         var level = h.getLevel();
         BlockPos table = h.absolutePos(new BlockPos(4, 2, 4));

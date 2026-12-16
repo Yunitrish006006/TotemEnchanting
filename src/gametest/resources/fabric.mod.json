@@ -7,6 +7,8 @@
   "entrypoints": {
     "fabric-gametest": [
       "dev.totem.enchanting.gametest.EnchantingPowerGameTest",
+      "dev.totem.enchanting.gametest.EnchantingLayoutGameTest",
+      "dev.totem.enchanting.gametest.BaneTargetGameTest",
       "dev.totem.enchanting.gametest.EnchantingManualGameTest",
       "dev.totem.enchanting.gametest.GoldenAppleEnchantingGameTest"
     ],
